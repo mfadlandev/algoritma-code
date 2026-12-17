@@ -1,0 +1,95 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+using namespace std;
+
+struct Edge {
+    int asal, tujuan, bobot;
+};
+
+bool bandingkanBobot(Edge a, Edge b) {
+    return a.bobot < b.bobot;
+}
+
+// int parent[100];
+vector <int> parent;
+
+int cariKetua(int titik) {
+    if (parent[titik] == titik)
+        return titik;
+    return cariKetua(parent[titik]); // rekursif
+}
+
+void gabungKelompok(int a, int b) {
+    int ketuaA = cariKetua(a);
+    int ketuaB = cariKetua(b);
+    parent[ketuaA] = ketuaB;
+}
+
+int main() {
+    int jumlahTitik, jumlahGaris;
+
+    cout << "Masukkan jumlah titik: ";
+    cin >> jumlahTitik;
+    cout << "Masukkan jumlah garis: ";
+    cin >> jumlahGaris;
+
+    vector<Edge> daftarGaris;
+
+    cout << "\nMasukkan data garis (asal tujuan bobot):\n";
+    for (int i = 0; i < jumlahGaris; i++) {
+        Edge garisBaru;
+        cout << "Garis ke-" << i + 1 << ": ";
+        cin >> garisBaru.asal >> garisBaru.tujuan >> garisBaru.bobot;
+        daftarGaris.push_back(garisBaru);
+    }
+
+    // TAHAP 1: TAMPILKAN DATA MENTAH (SESUAI URUTAN INPUT USER)
+    cout << "\n=== 1. DATA MENTAH (BELUM DIURUTKAN) ===\n";
+    for (Edge g : daftarGaris) {
+        cout << "Titik " << g.asal << " - Titik " << g.tujuan 
+             << " | Bobot: " << g.bobot << "\n";
+    }
+
+    // Proses pengurutan dari bobot terkecil ke terbesar
+    sort(daftarGaris.begin(), daftarGaris.end(), bandingkanBobot);
+
+    // TAHAP 2: TAMPILKAN DATA SETELAH DIURUTKAN
+    cout << "\n=== 2. DATA SETELAH DIURUTKAN (TERKECIL -> TERBESAR) ===\n";
+    for (Edge g : daftarGaris) {
+        cout << "Titik " << g.asal << " - Titik " << g.tujuan 
+             << " | Bobot: " << g.bobot << "\n";
+    }
+
+    // Inisialisasi setiap titik menjadi ketua bagi dirinya sendiri
+    parent.resize(jumlahTitik);
+    for (int i = 0; i < jumlahTitik; i++) {
+        parent[i] = i;
+    }
+
+    // TAHAP 3: PROSES SELEKSI KRUSKAL (DITERIMA / DITOLAK)
+    int totalBobot = 0;
+    cout << "\n=== 3. PROSES SELEKSI GARIS (CEK SIRKUIT) ===\n";
+
+    for (Edge garis : daftarGaris) {
+        int ketuaAsal = cariKetua(garis.asal);
+        int ketuaTujuan = cariKetua(garis.tujuan);
+
+        cout << "Cek Titik " << garis.asal << " - " << garis.tujuan 
+             << " (Bobot " << garis.bobot << ") -> ";
+
+        if (ketuaAsal != ketuaTujuan) {
+            cout << "[DITERIMA] (Belum terhubung)\n";
+            totalBobot += garis.bobot;
+            gabungKelompok(ketuaAsal, ketuaTujuan);
+        } else {
+            cout << "[DITOLAK] (Sudah terhubung / membentuk sirkuit)\n";
+        }
+    }
+
+    cout << "\n=== HASIL AKHIR ===\n";
+    cout << "Total bobot minimum: " << totalBobot << endl;
+
+    return 0;
+}
